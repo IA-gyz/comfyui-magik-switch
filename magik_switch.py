@@ -24,10 +24,14 @@ class MagikSimpleSwitch(io.ComfyNode):
         )
 
     @classmethod
-    def check_lazy_status(cls, switch, TRUE=None, FALSE=None):
-        if switch:
-            return ["TRUE"] if TRUE is None else []
-        return ["FALSE"] if FALSE is None else []
+    def check_lazy_status(cls, switch, **kwargs):
+        name = "TRUE" if switch else "FALSE"
+        # The engine omits unconnected inputs from kwargs entirely; requesting one
+        # raises NodeInputError and fails the whole prompt. A present-but-None key
+        # means connected-but-unevaluated and must be requested.
+        if name in kwargs and kwargs[name] is None:
+            return [name]
+        return []
 
     @classmethod
     def execute(cls, switch, TRUE=None, FALSE=None):
